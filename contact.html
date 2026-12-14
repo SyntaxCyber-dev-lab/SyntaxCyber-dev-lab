@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contacter SyntaxCyber</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0c1f3d 0%, #0d1117 65%);
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: #0d1117;
+      border: 1px solid #38bdf866;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .head {
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .head h1 { margin: 0; font-size: 17px; color: #f0f6fc; }
+    .close-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #8b949e;
+      font-size: 19px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 9px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .close-btn:hover { color: #f0f6fc; background: #30363d; }
+    .close-hint { display: none; font-size: 12px; font-weight: 700; }
+    .close-btn.blink-close {
+      color: #38bdf8;
+      background: #0ea5e922;
+      border-color: #38bdf8;
+      animation: blinkClose 1s ease-in-out infinite;
+    }
+    .close-btn.blink-close .close-hint { display: inline; }
+    @keyframes blinkClose {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+      50% { opacity: 0.42; box-shadow: 0 0 14px 2px rgba(56, 189, 248, 0.55); }
+    }
+    form {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="tel"], textarea {
+      width: 100%;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 7px;
+      padding: 9px 12px;
+      color: #f0f6fc;
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    input::placeholder, textarea::placeholder { color: #6e7681; }
+    input:focus, textarea:focus, .composer-box:focus-within { border-color: #38bdf8; }
+    input:read-only, textarea:read-only { opacity: 0.78; }
+    .composer-box {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .composer-box textarea {
+      border: 0;
+      border-radius: 0;
+      resize: vertical;
+      min-height: 105px;
+      display: block;
+    }
+    .composer-attach {
+      border-top: 1px solid #21262d;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0f1623;
+    }
+    .attach-label {
+      font-size: 12.5px;
+      color: #7dd3fc;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .attach-label:hover { text-decoration: underline; }
+    .file-list {
+      font-size: 11.5px;
+      color: #94a3b8;
+      padding: 0 12px 8px;
+      background: #0f1623;
+    }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .btn {
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-edit {
+      background: #21262d;
+      border: 1px solid #363b42;
+      color: #e6edf3;
+    }
+    .btn-edit:hover { background: #30363d; }
+    .btn-send {
+      background: #0ea5e9;
+      border: 1px solid #38bdf8;
+      color: #ffffff;
+    }
+    .btn-send:hover { background: #0284c7; }
+    .info-bar {
+      display: none;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      background: #0c2242;
+      border: 1px solid #38bdf866;
+      color: #bae6fd;
+    }
+    .info-bar.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <h1>Contacter SyntaxCyber</h1>
+      <button type="button" id="btnClosePage" class="close-btn" onclick="fermerPage()" aria-label="Fermer">
+        <span class="close-hint">Fermer</span>
+        <span>&times;</span>
+      </button>
+    </div>
+
+    <!-- Envoi sécurisé via Web3Forms (adresse email 100 % masquée) -->
+    <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="18242027-0796-4d33-b2c5-6139a9d280da" />
+      <input type="hidden" name="subject" value="Nouveau message depuis le profil GitHub SyntaxCyber" />
+      <input type="checkbox" name="botcheck" style="display:none" />
+
+      <div id="infoBar" class="info-bar"></div>
+
+      <div class="field">
+        <label for="nom">Identité *</label>
+        <input id="nom" name="Nom_Prenom" type="text" placeholder="Nom et prénom" required />
+      </div>
+
+      <div class="field">
+        <label for="tel">Numéro de téléphone</label>
+        <input id="tel" name="Telephone" type="tel" placeholder="Ex. +509 37 00 00 00" />
+      </div>
+
+      <div class="field">
+        <label for="desc">Petite description de vous-même (optionnel)</label>
+        <input id="desc" name="Description" type="text" placeholder="Ex. Étudiant, développeur, entreprise, recruteur..." />
+      </div>
+
+      <div class="field">
+        <label for="msg">Votre demande &amp; documents *</label>
+        <div class="composer-box">
+          <textarea id="msg" name="Demande" placeholder="Écrivez votre demande ici..." required></textarea>
+          <div class="composer-attach">
+            <label class="attach-label" for="files">📎 Joindre des documents</label>
+            <input id="files" type="file" multiple style="display:none" onchange="majFichiers(this)" />
+            <span id="fileCount" style="font-size:11.5px;color:#6e7681;">0 fichier</span>
+          </div>
+          <div id="fileList" class="file-list"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-edit" onclick="modeModifier()">Modifier</button>
+        <button type="submit" id="btnSend" class="btn btn-send">Send</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    let envoye = false;
+    const form = document.getElementById('contactForm');
+    const fields = ['nom', 'tel', 'desc', 'msg'];
+    const infoBar = document.getElementById('infoBar');
+    const btnSend = document.getElementById('btnSend');
+    const btnClose = document.getElementById('btnClosePage');
+
+    function majFichiers(input) {
+      const n = input.files.length;
+      document.getElementById('fileCount').textContent = n + (n > 1 ? ' fichiers' : ' fichier');
+      document.getElementById('fileList').textContent = Array.from(input.files).map(f => f.name).join(' • ');
+    }
+
+    function viderChamps() {
+      form.reset();
+      document.getElementById('fileCount').textContent = '0 fichier';
+      document.getElementById('fileList').textContent = '';
+      fields.forEach(id => document.getElementById(id).readOnly = false);
+      envoye = false;
+      infoBar.className = 'info-bar';
+      btnSend.textContent = 'Send';
+      btnSend.disabled = false;
+      btnClose.classList.remove('blink-close');
+    }
+
+    function fermerPage() {
+      viderChamps();
+      window.location.href = 'https://github.com/SyntaxCyber-dev-lab';
+    }
+
+    function modeModifier() {
+      fields.forEach(id => document.getElementById(id).readOnly = false);
+      envoye = false;
+      infoBar.className = 'info-bar';
+      btnSend.textContent = 'Send';
+      btnSend.disabled = false;
+      btnClose.classList.remove('blink-close');
+      document.getElementById('nom').focus();
+    }
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      btnSend.disabled = true;
+      btnSend.textContent = 'Envoi...';
+      const fd = new FormData(form);
+      const nomVal = document.getElementById('nom').value.trim();
+      fd.set('from_name', nomVal);
+      fd.set('subject', 'Nouveau message SyntaxCyber — ' + nomVal);
+      const fileInput = document.getElementById('files');
+      if (fileInput.files.length > 0) {
+        fd.append('Documents sélectionnés', Array.from(fileInput.files).map(f => f.name + ' (' + Math.ceil(f.size / 1024) + ' Ko)').join(', '));
+      }
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          body: fd,
+          headers: { 'Accept': 'application/json' }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) throw new Error(data.message || ('HTTP ' + res.status));
+        envoye = true;
+        fields.forEach(id => document.getElementById(id).readOnly = true);
+        infoBar.textContent = 'Message envoyé avec succès ! Si terminé, cliquez sur "Fermer ×" en haut à droite (les champs seront vidés).';
+        infoBar.className = 'info-bar show';
+        btnSend.textContent = 'Envoyé ✓';
+        btnClose.classList.add('blink-close');
+      } catch (err) {
+        btnSend.disabled = false;
+        btnSend.textContent = 'Send';
+        infoBar.textContent = 'Impossible d envoyer le message pour le moment (' + err.message + '). Réessayez dans un instant.';
+        infoBar.className = 'info-bar show';
+      }
+    });
+  </script>
+</body>
+</html>

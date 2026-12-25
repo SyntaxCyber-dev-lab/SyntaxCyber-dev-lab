@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://Alma.jmconnectht.com" target="_blank">
-    <img src="https://img.shields.io/badge/Alma-0ea5e9?style=for-the-badge&logo=openai&logoColor=white" alt="Alma" />
+    <img src="https://img.shields.io/badge/Alma-0ea5e9?style=for-the-badge" alt="Alma" />
   </a>
   <a href="https://github.com/SyntaxCyber-dev-lab/gestion-hopital">
     <img src="https://img.shields.io/badge/gestion--hopital-24292f?style=for-the-badge&logo=github&logoColor=white" alt="gestion-hopital" />
@@ -28,7 +28,7 @@
 Passionné par l'informatique sous toutes ses coutures, je navigue entre la **défense des systèmes**, la **création d'applications complètes** et la **construction d'intelligences artificielles**.
 
 - **Ma spécialité — Cybersécurité** : penser sécurité dès la conception, comprendre comment les systèmes fonctionnent en profondeur, repérer les failles et renforcer la résilience des applications.
-- **Mon terrain d'innovation — Intelligence Artificielle** : je ne fais pas que consommer l'IA — **je la code, je l'entraîne et je l'optimise** pour des usages réels. Mon IA **Alma** est d'ailleurs déjà accessible en ligne !
+- **Mon terrain d'innovation — Intelligence Artificielle** : je ne fais pas que consommer l'IA — **je la code, je l'entraîne et je l'optimise** pour des usages réels. Je suis co-créateur d'**Alma**, un assistant santé pour Haïti qui parle créole en priorité, mais aussi français et anglais, déjà accessible en ligne !
 - **Mon quotidien — Développement Full-Stack** : de l'interface Web/Mobile jusqu'à l'API REST et la base de données, j'aime livrer des projets propres, testés et maintenables.
 - **Ma fibre humaine — Donner des « push » en informatique** : partager mes connaissances, débloquer des débutants ou des collègues, structurer des projets concrets et aider les autres à progresser plus vite.
 
@@ -61,8 +61,8 @@ Passionné par l'informatique sous toutes ses coutures, je navigue entre la **d�
 
 | Projet | Ce que c'est | Technologies | Statut / Accès |
 | :--- | :--- | :--- | :--- |
-| **Alma (IA en ligne)** | Mon intelligence artificielle déployée en production — conçue, entraînée et optimisée pour accompagner et répondre efficacement en ligne. | `IA` • `Python` • `Web` • `jmconnectht.com` | [**Alma ↗**](https://Alma.jmconnectht.com) |
-| **gestion-hopital** | Application complète de gestion hospitalière (Patients, Consultations, Prescriptions, Utilisateurs & rôles) avec pool MySQL, validations JSON, tests automatisés, 5 vidéos explicatives HD et aide-mémoire PDF. | `React` • `Vite` • `Node.js` • `Express` • `MySQL` | [**Dépôt ↗**](https://github.com/SyntaxCyber-dev-lab/gestion-hopital) |
+| **Alma (assistant santé)** | Assistant santé pour Haïti : créole en priorité, mais aussi français et anglais. Il repère d'abord les urgences, et l'application Android répond aussi sans Internet. Créé à trois avec l'équipe DaxAi ; mon rôle : données et entraînement. | `IA` • `Python` • `Web` • `jmconnectht.com` | [**Alma ↗**](https://Alma.jmconnectht.com) |
+| **gestion-hopital** | Application complète de gestion hospitalière (Patients, Consultations, Prescriptions, Utilisateurs & rôles) avec mots de passe hachés (bcrypt), connexion par jeton (JWT), rôles vérifiés par l'API, tests automatisés, 5 vidéos explicatives HD et aide-mémoire PDF. | `React` • `Vite` • `Node.js` • `Express` • `MySQL` | [**Dépôt ↗**](https://github.com/SyntaxCyber-dev-lab/gestion-hopital) |
 | **Application Météo (Python)** | Programmes Python conçus autour de l'analyse et l'exploitation de données et faits météorologiques. | `Python` • `Data` | *En préparation* |
 | **Base de données FHF** | Conception, modélisation relationnelle et structuration d'une base de données dédiée à la FHF. | `SQL` • `Modélisation BDD` | *Sur demande* |
 | **Administration SQL Server** | Administration système, gestion des accès, sécurité, sauvegardes et maintenance sous Microsoft SQL Server. | `SQL Server` • `T-SQL` • `Admin BDD` | *Sur demande* |

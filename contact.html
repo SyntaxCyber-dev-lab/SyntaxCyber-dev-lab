@@ -76,7 +76,7 @@
       color: #94a3b8;
       margin-bottom: 5px;
     }
-    input[type="text"], input[type="tel"], textarea {
+    input[type="text"], input[type="tel"], input[type="email"], input[type="url"], textarea {
       width: 100%;
       background: #161b22;
       border: 1px solid #30363d;
@@ -88,43 +88,10 @@
       outline: none;
     }
     input::placeholder, textarea::placeholder { color: #6e7681; }
-    input:focus, textarea:focus, .composer-box:focus-within { border-color: #38bdf8; }
+    input:focus, textarea:focus { border-color: #38bdf8; }
     input:read-only, textarea:read-only { opacity: 0.78; }
-    .composer-box {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 7px;
-      overflow: hidden;
-    }
-    .composer-box textarea {
-      border: 0;
-      border-radius: 0;
-      resize: vertical;
-      min-height: 105px;
-      display: block;
-    }
-    .composer-attach {
-      border-top: 1px solid #21262d;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #0f1623;
-    }
-    .attach-label {
-      font-size: 12.5px;
-      color: #7dd3fc;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .attach-label:hover { text-decoration: underline; }
-    .file-list {
-      font-size: 11.5px;
-      color: #94a3b8;
-      padding: 0 12px 8px;
-      background: #0f1623;
-    }
+    textarea { resize: vertical; min-height: 105px; display: block; }
+    .hint { margin: 5px 0 0; font-size: 11.5px; line-height: 1.4; color: #94a3b8; }
     .actions {
       display: flex;
       justify-content: flex-end;
@@ -161,6 +128,7 @@
       color: #bae6fd;
     }
     .info-bar.show { display: block; }
+    .info-bar.error { background: #3b1219; border-color: #f8717166; color: #fecaca; }
   </style>
 </head>
 <body>
@@ -173,22 +141,28 @@
       </button>
     </div>
 
-    <!-- Envoi sécurisé via Web3Forms (adresse email 100 % masquée) -->
+    <!-- Envoi via Web3Forms : la clé ci-dessous est publique, c'est normal -->
     <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
       <input type="hidden" name="access_key" value="18242027-0796-4d33-b2c5-6139a9d280da" />
       <input type="hidden" name="subject" value="Nouveau message depuis le profil GitHub SyntaxCyber" />
-      <input type="checkbox" name="botcheck" style="display:none" />
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
 
-      <div id="infoBar" class="info-bar"></div>
+      <div id="infoBar" class="info-bar" role="status" aria-live="polite"></div>
 
       <div class="field">
         <label for="nom">Identité *</label>
-        <input id="nom" name="Nom_Prenom" type="text" placeholder="Nom et prénom" required />
+        <input id="nom" name="Nom_Prenom" type="text" placeholder="Nom et prénom" autocomplete="name" required />
+      </div>
+
+      <!-- Le nom "email" est important : Web3Forms l'utilise comme adresse de réponse -->
+      <div class="field">
+        <label for="email">Adresse e-mail *</label>
+        <input id="email" name="email" type="email" placeholder="Ex. nom@exemple.com" autocomplete="email" required />
       </div>
 
       <div class="field">
-        <label for="tel">Numéro de téléphone</label>
-        <input id="tel" name="Telephone" type="tel" placeholder="Ex. +509 37 00 00 00" />
+        <label for="tel">Numéro de téléphone (optionnel)</label>
+        <input id="tel" name="Telephone" type="tel" placeholder="Ex. +509 37 00 00 00" autocomplete="tel" />
       </div>
 
       <div class="field">
@@ -197,21 +171,19 @@
       </div>
 
       <div class="field">
-        <label for="msg">Votre demande &amp; documents *</label>
-        <div class="composer-box">
-          <textarea id="msg" name="Demande" placeholder="Écrivez votre demande ici..." required></textarea>
-          <div class="composer-attach">
-            <label class="attach-label" for="files">📎 Joindre des documents</label>
-            <input id="files" type="file" multiple style="display:none" onchange="majFichiers(this)" />
-            <span id="fileCount" style="font-size:11.5px;color:#6e7681;">0 fichier</span>
-          </div>
-          <div id="fileList" class="file-list"></div>
-        </div>
+        <label for="msg">Votre demande *</label>
+        <textarea id="msg" name="Demande" placeholder="Écrivez votre demande ici..." required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="lien">Lien vers vos documents (optionnel)</label>
+        <input id="lien" name="Lien_documents" type="url" placeholder="https://drive.google.com/..." aria-describedby="lienAide" />
+        <p id="lienAide" class="hint">Google Drive, OneDrive, Dropbox... Pensez à autoriser l'accès aux personnes qui ont le lien.</p>
       </div>
 
       <div class="actions">
         <button type="button" class="btn btn-edit" onclick="modeModifier()">Modifier</button>
-        <button type="submit" id="btnSend" class="btn btn-send">Send</button>
+        <button type="submit" id="btnSend" class="btn btn-send">Envoyer</button>
       </div>
     </form>
   </div>
@@ -219,25 +191,24 @@
   <script>
     let envoye = false;
     const form = document.getElementById('contactForm');
-    const fields = ['nom', 'tel', 'desc', 'msg'];
+    const fields = ['nom', 'email', 'tel', 'desc', 'msg', 'lien'];
     const infoBar = document.getElementById('infoBar');
     const btnSend = document.getElementById('btnSend');
     const btnClose = document.getElementById('btnClosePage');
 
-    function majFichiers(input) {
-      const n = input.files.length;
-      document.getElementById('fileCount').textContent = n + (n > 1 ? ' fichiers' : ' fichier');
-      document.getElementById('fileList').textContent = Array.from(input.files).map(f => f.name).join(' • ');
-    }
+    // Ajoute https:// si le visiteur colle un lien sans le début
+    const lien = document.getElementById('lien');
+    lien.addEventListener('change', function() {
+      const v = lien.value.trim();
+      lien.value = v && !/^[a-z][a-z0-9+.-]*:/i.test(v) ? 'https://' + v : v;
+    });
 
     function viderChamps() {
       form.reset();
-      document.getElementById('fileCount').textContent = '0 fichier';
-      document.getElementById('fileList').textContent = '';
       fields.forEach(id => document.getElementById(id).readOnly = false);
       envoye = false;
       infoBar.className = 'info-bar';
-      btnSend.textContent = 'Send';
+      btnSend.textContent = 'Envoyer';
       btnSend.disabled = false;
       btnClose.classList.remove('blink-close');
     }
@@ -251,7 +222,7 @@
       fields.forEach(id => document.getElementById(id).readOnly = false);
       envoye = false;
       infoBar.className = 'info-bar';
-      btnSend.textContent = 'Send';
+      btnSend.textContent = 'Envoyer';
       btnSend.disabled = false;
       btnClose.classList.remove('blink-close');
       document.getElementById('nom').focus();
@@ -265,10 +236,6 @@
       const nomVal = document.getElementById('nom').value.trim();
       fd.set('from_name', nomVal);
       fd.set('subject', 'Nouveau message SyntaxCyber — ' + nomVal);
-      const fileInput = document.getElementById('files');
-      if (fileInput.files.length > 0) {
-        fd.append('Documents sélectionnés', Array.from(fileInput.files).map(f => f.name + ' (' + Math.ceil(f.size / 1024) + ' Ko)').join(', '));
-      }
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
@@ -285,9 +252,9 @@
         btnClose.classList.add('blink-close');
       } catch (err) {
         btnSend.disabled = false;
-        btnSend.textContent = 'Send';
-        infoBar.textContent = 'Impossible d envoyer le message pour le moment (' + err.message + '). Réessayez dans un instant.';
-        infoBar.className = 'info-bar show';
+        btnSend.textContent = 'Envoyer';
+        infoBar.textContent = 'Impossible d\'envoyer le message pour le moment (' + err.message + '). Réessayez dans un instant.';
+        infoBar.className = 'info-bar show error';
       }
     });
   </script>

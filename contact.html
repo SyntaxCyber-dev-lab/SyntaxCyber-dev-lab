@@ -189,7 +189,6 @@
   </div>
 
   <script>
-    let envoye = false;
     const form = document.getElementById('contactForm');
     const fields = ['nom', 'email', 'tel', 'desc', 'msg', 'lien'];
     const infoBar = document.getElementById('infoBar');
@@ -203,10 +202,13 @@
       lien.value = v && !/^[a-z][a-z0-9+.-]*:/i.test(v) ? 'https://' + v : v;
     });
 
+    function verrouiller(oui) {
+      fields.forEach(id => document.getElementById(id).readOnly = oui);
+    }
+
     function viderChamps() {
       form.reset();
-      fields.forEach(id => document.getElementById(id).readOnly = false);
-      envoye = false;
+      verrouiller(false);
       infoBar.className = 'info-bar';
       btnSend.textContent = 'Envoyer';
       btnSend.disabled = false;
@@ -219,8 +221,7 @@
     }
 
     function modeModifier() {
-      fields.forEach(id => document.getElementById(id).readOnly = false);
-      envoye = false;
+      verrouiller(false);
       infoBar.className = 'info-bar';
       btnSend.textContent = 'Envoyer';
       btnSend.disabled = false;
@@ -232,6 +233,8 @@
       e.preventDefault();
       btnSend.disabled = true;
       btnSend.textContent = 'Envoi...';
+      infoBar.className = 'info-bar';
+      verrouiller(true); // pas de modification pendant l'envoi
       const fd = new FormData(form);
       const nomVal = document.getElementById('nom').value.trim();
       fd.set('from_name', nomVal);
@@ -244,18 +247,20 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success) throw new Error(data.message || ('HTTP ' + res.status));
-        envoye = true;
-        fields.forEach(id => document.getElementById(id).readOnly = true);
-        infoBar.textContent = 'Message envoyé avec succès ! Si terminé, cliquez sur "Fermer ×" en haut à droite (les champs seront vidés).';
+        // Envoi réussi : on vide tous les champs, puis on affiche la confirmation
+        viderChamps();
+        infoBar.textContent = 'Message envoyé avec succès ! Vous pouvez cliquer sur "Fermer ×" en haut à droite.';
         infoBar.className = 'info-bar show';
-        btnSend.textContent = 'Envoyé ✓';
         btnClose.classList.add('blink-close');
       } catch (err) {
+        // Échec : le texte du visiteur est conservé
+        verrouiller(false);
         btnSend.disabled = false;
         btnSend.textContent = 'Envoyer';
         infoBar.textContent = 'Impossible d\'envoyer le message pour le moment (' + err.message + '). Réessayez dans un instant.';
         infoBar.className = 'info-bar show error';
       }
+      infoBar.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
   </script>
 </body>

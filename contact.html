@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- La page ne peut parler qu'à Web3Forms, et seulement par contact.js -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://api.web3forms.com; form-action 'none'; base-uri 'none'" />
+  <meta name="referrer" content="no-referrer" />
   <title>Contacter SyntaxCyber</title>
   <style>
     * { box-sizing: border-box; }
@@ -92,6 +95,8 @@
     input:read-only, textarea:read-only { opacity: 0.78; }
     textarea { resize: vertical; min-height: 105px; display: block; }
     .hint { margin: 5px 0 0; font-size: 11.5px; line-height: 1.4; color: #94a3b8; }
+    .secure { margin: 0; font-size: 12.5px; line-height: 1.45; color: #7dd3fc; }
+    .btn:disabled { opacity: 0.6; cursor: default; }
     .actions {
       display: flex;
       justify-content: flex-end;
@@ -135,133 +140,59 @@
   <div class="card">
     <div class="head">
       <h1>Contacter SyntaxCyber</h1>
-      <button type="button" id="btnClosePage" class="close-btn" onclick="fermerPage()" aria-label="Fermer">
+      <button type="button" id="btnClosePage" class="close-btn" aria-label="Fermer">
         <span class="close-hint">Fermer</span>
         <span>&times;</span>
       </button>
     </div>
 
-    <!-- Envoi via Web3Forms : la clé ci-dessous est publique, c'est normal -->
-    <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
-      <input type="hidden" name="access_key" value="18242027-0796-4d33-b2c5-6139a9d280da" />
-      <input type="hidden" name="subject" value="Nouveau message depuis le profil GitHub SyntaxCyber" />
-      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
+    <!-- Pas d'attribut "action" ni de "name" : sans chiffrement, rien ne peut partir. Voir contact.js -->
+    <form id="contactForm">
+      <input type="checkbox" id="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
 
+      <p class="secure">🔒 Votre message est chiffré dans votre navigateur avant l'envoi. Seul SyntaxCyber peut le lire.</p>
+      <noscript><p class="info-bar show error">Activez JavaScript pour envoyer un message chiffré.</p></noscript>
       <div id="infoBar" class="info-bar" role="status" aria-live="polite"></div>
 
       <div class="field">
         <label for="nom">Identité *</label>
-        <input id="nom" name="Nom_Prenom" type="text" placeholder="Nom et prénom" autocomplete="name" required />
+        <input id="nom" type="text" placeholder="Nom et prénom" autocomplete="name" required />
       </div>
 
-      <!-- Le nom "email" est important : Web3Forms l'utilise comme adresse de réponse -->
       <div class="field">
         <label for="email">Adresse e-mail *</label>
-        <input id="email" name="email" type="email" placeholder="Ex. nom@exemple.com" autocomplete="email" required />
+        <input id="email" type="email" placeholder="Ex. nom@exemple.com" autocomplete="email" required />
       </div>
 
       <div class="field">
         <label for="tel">Numéro de téléphone (optionnel)</label>
-        <input id="tel" name="Telephone" type="tel" placeholder="Ex. +509 37 00 00 00" autocomplete="tel" />
+        <input id="tel" type="tel" placeholder="Ex. +509 37 00 00 00" autocomplete="tel" />
       </div>
 
       <div class="field">
         <label for="desc">Petite description de vous-même (optionnel)</label>
-        <input id="desc" name="Description" type="text" placeholder="Ex. Étudiant, développeur, entreprise, recruteur..." />
+        <input id="desc" type="text" placeholder="Ex. Étudiant, développeur, entreprise, recruteur..." />
       </div>
 
       <div class="field">
         <label for="msg">Votre demande *</label>
-        <textarea id="msg" name="Demande" placeholder="Écrivez votre demande ici..." required></textarea>
+        <textarea id="msg" placeholder="Écrivez votre demande ici..." required></textarea>
       </div>
 
       <div class="field">
         <label for="lien">Lien vers vos documents (optionnel)</label>
-        <input id="lien" name="Lien_documents" type="url" placeholder="https://drive.google.com/..." aria-describedby="lienAide" />
+        <input id="lien" type="url" placeholder="https://drive.google.com/..." aria-describedby="lienAide" />
         <p id="lienAide" class="hint">Google Drive, OneDrive, Dropbox... Pensez à autoriser l'accès aux personnes qui ont le lien.</p>
       </div>
 
       <div class="actions">
-        <button type="button" class="btn btn-edit" onclick="modeModifier()">Modifier</button>
-        <button type="submit" id="btnSend" class="btn btn-send">Envoyer</button>
+        <button type="button" id="btnEdit" class="btn btn-edit">Modifier</button>
+        <button type="submit" id="btnSend" class="btn btn-send" disabled>Envoyer</button>
       </div>
     </form>
   </div>
 
-  <script>
-    const form = document.getElementById('contactForm');
-    const fields = ['nom', 'email', 'tel', 'desc', 'msg', 'lien'];
-    const infoBar = document.getElementById('infoBar');
-    const btnSend = document.getElementById('btnSend');
-    const btnClose = document.getElementById('btnClosePage');
-
-    // Ajoute https:// si le visiteur colle un lien sans le début
-    const lien = document.getElementById('lien');
-    lien.addEventListener('change', function() {
-      const v = lien.value.trim();
-      lien.value = v && !/^[a-z][a-z0-9+.-]*:/i.test(v) ? 'https://' + v : v;
-    });
-
-    function verrouiller(oui) {
-      fields.forEach(id => document.getElementById(id).readOnly = oui);
-    }
-
-    function viderChamps() {
-      form.reset();
-      verrouiller(false);
-      infoBar.className = 'info-bar';
-      btnSend.textContent = 'Envoyer';
-      btnSend.disabled = false;
-      btnClose.classList.remove('blink-close');
-    }
-
-    function fermerPage() {
-      viderChamps();
-      window.location.href = 'https://github.com/SyntaxCyber-dev-lab';
-    }
-
-    function modeModifier() {
-      verrouiller(false);
-      infoBar.className = 'info-bar';
-      btnSend.textContent = 'Envoyer';
-      btnSend.disabled = false;
-      btnClose.classList.remove('blink-close');
-      document.getElementById('nom').focus();
-    }
-
-    form.addEventListener('submit', async function(e) {
-      e.preventDefault();
-      btnSend.disabled = true;
-      btnSend.textContent = 'Envoi...';
-      infoBar.className = 'info-bar';
-      verrouiller(true); // pas de modification pendant l'envoi
-      const fd = new FormData(form);
-      const nomVal = document.getElementById('nom').value.trim();
-      fd.set('from_name', nomVal);
-      fd.set('subject', 'Nouveau message SyntaxCyber — ' + nomVal);
-      try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          body: fd,
-          headers: { 'Accept': 'application/json' }
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) throw new Error(data.message || ('HTTP ' + res.status));
-        // Envoi réussi : on vide tous les champs, puis on affiche la confirmation
-        viderChamps();
-        infoBar.textContent = 'Message envoyé avec succès ! Vous pouvez cliquer sur "Fermer ×" en haut à droite.';
-        infoBar.className = 'info-bar show';
-        btnClose.classList.add('blink-close');
-      } catch (err) {
-        // Échec : le texte du visiteur est conservé
-        verrouiller(false);
-        btnSend.disabled = false;
-        btnSend.textContent = 'Envoyer';
-        infoBar.textContent = 'Impossible d\'envoyer le message pour le moment (' + err.message + '). Réessayez dans un instant.';
-        infoBar.className = 'info-bar show error';
-      }
-      infoBar.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    });
-  </script>
+  <script src="openpgp.min.js"></script>
+  <script src="contact.js"></script>
 </body>
 </html>
